@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doğalgaz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Doğalgaz Takip</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ln:#e3e6ea;--ac:#1f6feb;--rd:#d93025;--gr:#188038}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2026;--tx:#eceff3;--mu:#98a1ad;--ln:#2c333b;--ac:#4c8dff;--rd:#ff6b61;--gr:#4cc575}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 -apple-system,system-ui,sans-serif;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));max-width:640px;margin:auto}
+h1{font-size:22px;margin:6px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.name{font-size:20px;font-weight:700}
+.mu{color:var(--mu);font-size:14px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input{width:100%;font:inherit;padding:11px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;padding:11px 14px;border:0;border-radius:10px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+button.r{background:var(--rd)}
+.plus{width:44px;height:44px;border-radius:50%;font-size:26px;padding:0;line-height:1}
+.res{margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}
+.big{font-size:30px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.grid div{font-size:14px;color:var(--mu)}.grid b{display:block;font-size:18px;color:var(--tx)}
+details{margin-top:12px;border-top:1px solid var(--ln);padding-top:8px}
+summary{cursor:pointer;color:var(--ac);padding:6px 0}
+.hist{font-size:14px;border-top:1px solid var(--ln);padding:8px 0}
+.hist b{font-size:16px}
+img.ph{max-height:70px;border-radius:8px;margin-top:8px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mx{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}.mx th{color:var(--mu);font-weight:500;text-align:right;padding:4px 6px;border-bottom:1px solid var(--ln)}.mx td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--ln)}.mx th:first-child,.mx td:first-child{text-align:left}.mx tr.b td{color:var(--mu)}.pbtn{position:relative;display:inline-block;padding:11px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);overflow:hidden}.pbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer}.odo{display:flex;align-items:center;justify-content:center;gap:3px;background:#111;border-radius:10px;padding:12px 8px;margin-top:10px}
+.dg{display:inline-block;width:34px;height:50px;line-height:50px;text-align:center;font:700 34px ui-monospace,Menlo,monospace;color:#fff;background:#000;border:1px solid #333;border-radius:4px}
+.dg.rd{background:#a01616;border-color:#6d0d0d}.cm{color:#fff;font-size:30px;font-weight:700}
+.slip{margin-top:10px;background:#fffef7;color:#222;border:1px dashed #999;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.slip .sh{text-align:center;font-weight:700;margin-bottom:6px;letter-spacing:1px}
+.slip table{width:100%;border-collapse:collapse}.slip td{padding:3px 0}.slip td:last-child{text-align:right}
+.slip tr.t td{border-top:1px solid #999;font-weight:700;font-size:17px;padding-top:6px}
+.bigin{font-size:32px;text-align:center;padding:16px;font-weight:700;margin-top:4px}
+.bigbtn{width:100%;font-size:20px;padding:16px;margin-top:10px}
+.ei{width:100%;min-width:96px;padding:6px;font-size:15px;text-align:right}
+.rr{border-top:1px solid var(--ln);padding:10px 0}.rr.b{display:flex;justify-content:space-between;color:var(--mu)}
+.r1{display:flex;gap:8px;align-items:center;margin-bottom:6px}.r1 .ei{flex:1;min-width:0;font-size:17px;padding:10px}
+button.del{background:var(--bg);color:var(--rd);border:1px solid var(--ln);padding:10px 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<h1>Doğalgaz Takip <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
+<div id="app"></div>
+<div id="toast" style="display:none;position:fixed;left:14px;right:14px;bottom:20px;background:#d93025;color:#fff;padding:14px;border-radius:12px;z-index:9;font-size:16px"></div>
+<script>
+let ASK=null;
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',4000)}
+function ask(x){ASK=x;render()}
+const KEY='dogalgaz_v2';
+const F=2;
+const today=()=>new Date().toISOString().slice(0,10);
+const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isNaN(x)?null:x};
+const pi=v=>{const t=String(v??'').replace(/\s/g,'');return /^\d{6,8}$/.test(t)?parseInt(t,10)/1000:n(t)};
+const fmt=(v,d=2)=>v==null||isNaN(v)?'—':v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fd=s=>s?s.split('-').reverse().join('.'):'—';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const FACTOR=1.02763*10.9598, PRICE=611.24/382.929;
+function mk(name,meter){return{id:uid(),name,meter:meter||'',factor:+FACTOR.toFixed(4),price:+PRICE.toFixed(4),limit:null,price2:5.37,startIdx:null,startDate:today(),reads:[],photo:null,hist:[],askDel:false}}
+function seed(){
+ const s=mk('Şarköy','31699638');
+ s.startIdx=446;s.startDate='2026-12-05';
+ s.hist=[{fromDate:'2026-11-06',toDate:'2026-12-05',fromIdx:412,toIdx:446,m3:34,kwh:382.929,total:611.24,pay:611,due:'2026-12-15'}];
+ return{homes:[s],onlySark:true};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.homes)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S.onlySark){const k=S.homes.filter(h=>h.meter==='31699638');S=k.length?{...S,homes:k}:seed();S.onlySark=true;save()}
+S.homes.forEach(h=>{(h.reads||[]).forEach(r=>{if(r.i>10000)r.i=r.i/1000});if(!h.reads){h.reads=[];if(h.curIdx!=null)h.reads.push({i:h.curIdx,d:h.curDate||today()})}});
+S.homes.forEach(h=>{if(h.meter==='31699638'&&!h.seeded&&!(h.reads||[]).length&&h.startIdx===446){h.reads=[{i:446.692,d:'2026-12-05'}]}h.seeded=true});
+const H=id=>S.homes.find(h=>h.id===id);
+
+function lastR(h){const r=h.reads||[];return r.length?r[r.length-1]:null}
+function calc(h){
+ const lr=lastR(h);
+ if(h.startIdx==null||!lr)return null;
+ h.curIdx=lr.i;h.curDate=lr.d;
+ const m3=h.curIdx-h.startIdx, kwh=m3*h.factor;
+ const lim=h.limit;
+ const t=(k)=>lim!=null&&lim>0?Math.min(k,lim)*h.price+Math.max(0,k-lim)*h.price2:k*h.price;
+ const total=t(kwh);
+ const days=Math.max(1,Math.round((new Date(h.curDate)-new Date(h.startDate))/864e5));
+ const proj=m3/days*30;
+ return{m3,kwh,total,days,avg:m3/days,projM3:proj,projTl:t(proj*h.factor)};
+}
+function tl(h,kwh){const lim=h.limit;return lim!=null&&lim>0?Math.min(kwh,lim)*h.price+Math.max(0,kwh-lim)*h.price2:kwh*h.price}
+function resHTML(h){
+ const L=h.hist.length?h.hist[h.hist.length-1]:null;
+ if(!L)return '';
+ return `<div class="res"><div class="mu">Geçen fatura (${fd(L.fromDate)} → ${fd(L.toDate)})</div><div class="big" style="font-size:24px">${fmt(L.total)} TL</div>
+ <div class="mu">${fmt(L.m3,3)} m³${L.kwh?' · '+fmt(L.kwh,1)+' kWh':''}${L.due?' · son ödeme '+fd(L.due):''}</div></div>`;
+}
+function ymd(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function nextDateOf(h){if(h.nextDate)return h.nextDate;const p=(h.startDate||today()).split('-').map(Number);return ymd(new Date(p[0],p[1],p[2]))}
+const dayDiff=(x,y)=>Math.round((new Date(y)-new Date(x))/864e5);
+function odo(v){
+ const i=pi(v);let t='--------';
+ if(i!=null&&i>=0)t=String(Math.round(i*1000)).padStart(8,'0').slice(-8);
+ const d=t.split('').map((c,k)=>`<span class="dg${k>=5?' rd':''}">${c}</span>${k==4?'<span class="cm">,</span>':''}`).join('');
+ return `<div class="odo">${d}<span class="mu" style="margin-left:6px;color:#aaa">m³</span></div>`;
+}
+function liveHTML(h,v){
+ if(h.startIdx==null)return '<div class="res mu">Önce ayarlardan başlangıç endeksini gir.</div>';
+ const i=pi(v),o='';
+ if(i==null)return o+'<div class="res mu">Sayaçtaki endeksi yaz, anlık fatura çıksın.</div>';
+ if(i<h.startIdx)return o+'<div class="res" style="color:var(--rd)">Endeks başlangıçtan ('+fmt(h.startIdx,3)+') küçük olamaz.</div>';
+ const m3=i-h.startIdx,kwh=m3*h.factor,total=tl(h,kwh),net=total/1.2,kdv=total-net;
+ const days=Math.max(1,dayDiff(h.startDate,today()));
+ return o+`<div class="slip"><div class="sh">ANLIK FATURA (tahmini)</div>
+ <table><tr><td>Başlangıç endeksi</td><td>${fmt(h.startIdx,3)}</td></tr>
+ <tr><td>Güncel endeks</td><td>${fmt(i,3)}</td></tr>
+ <tr><td>Yakılan</td><td><b>${fmt(m3,3)} m³</b></td></tr>
+ <tr><td>Enerji</td><td>${fmt(kwh,1)} kWh</td></tr>
+ <tr><td>Birim fiyat</td><td>${fmt(h.price,4)} TL/kWh</td></tr>
+ <tr><td>Tüketim bedeli</td><td>${fmt(net)} TL</td></tr>
+ <tr><td>KDV %20</td><td>${fmt(kdv)} TL</td></tr>
+ <tr class="t"><td>FATURA TOPLAMI</td><td>${fmt(total)} TL</td></tr>
+ <tr class="t"><td>Ödenecek (yuvarlak)</td><td>${fmt(Math.round(total),0)} TL</td></tr></table>
+ <div class="mu" style="margin-top:8px">Günlük ort. ${fmt(m3/days,2)} m³ · 30 gün sonu tahmini ${fmt(tl(h,m3/days*30*h.factor))} TL</div></div>`;
+}
+function eff(h,v){const x=String(v??'').trim();return x!==''?x:(lastR(h)?String(lastR(h).i):'')}
+function liveIn(id,v){const h=H(id),e=eff(h,v);document.getElementById('lo_'+id).innerHTML=odo(e);document.getElementById('lv_'+id).innerHTML=liveHTML(h,e)}
+function saveLive(id){
+ const h=H(id),i=pi(document.getElementById('li_'+id).value);
+ if(i==null){toast('Endeksi yaz.');return}
+ if(h.startIdx==null){h.startIdx=i;h.startDate=today();save();render();return}
+ const last=lastR(h),min=last?last.i:h.startIdx;
+ if(i<min){toast('Endeks önceki okumadan küçük olamaz ('+fmt(min,3)+').');return}
+ if(i-min>300){toast('Bu endeks çok büyük görünüyor. Sayaçtaki 8 rakamı yaz: 00446697 ya da 446,697');return}
+ h.reads.push({i,d:today()});save();render();
+}
+function render(){
+ const el=document.getElementById('app');
+ el.innerHTML=S.homes.map(h=>`
+ <div class="card" id="c_${h.id}">
+  <div class="top"><span class="name">${esc(h.name)}</span><span class="mu">${h.meter?'Sayaç '+esc(h.meter):''}</span></div>
+  <div class="mu">Başlangıç: ${h.startIdx!=null?fmt(h.startIdx,3):'—'} (${fd(h.startDate)})</div>
+  <div class="res" style="background:#fff4d6;color:#5b4300"><b>🔄 Bu ay sıfırlandı:</b> ${fd(h.startDate)} · başlangıç endeksi <b>${h.startIdx!=null?fmt(h.startIdx,3):'—'}</b>
+   <div class="row" style="margin-top:8px"><div><div style="font-size:13px">Faturadan beri</div><b style="font-size:24px">${Math.max(0,dayDiff(h.startDate,today()))} gün</b></div>
+   <div><div style="font-size:13px">Sonraki faturaya (${fd(nextDateOf(h))})</div><b style="font-size:24px">${Math.max(0,dayDiff(today(),nextDateOf(h)))} gün kaldı</b></div></div></div>
+  <div id="lo_${h.id}">${odo(eff(h,''))}</div>
+  <label>Sayaçtaki 8 rakamı yaz (örn. 00446697 veya 446,697)</label>
+  <input id="li_${h.id}" class="bigin" inputmode="decimal" placeholder="örn. 450,5" oninput="liveIn('${h.id}',this.value)">
+  <button class="bigbtn" onclick="saveLive('${h.id}')">➕ Okumayı ekle</button>
+  <div id="lv_${h.id}">${liveHTML(h,eff(h,''))}</div>
+  <div style="font-weight:700;margin-top:16px">Okumalar</div>
+  ${tableHTML(h)}
+  <div id="r_${h.id}">${resHTML(h)}</div>
+  <div class="acts">
+   <label class="pbtn">📷 Sayaç foto<input type="file" accept="image/*" onchange="photo('${h.id}',this)"></label>
+  </div>
+  ${h.photo?`<img class="ph" src="${h.photo}">`:''}
+  <details><summary>Fatura geldi — dönemi kapat / sıfırla</summary>
+   <div class="row"><div><label>Faturadaki son endeks</label><input id="e_${h.id}" inputmode="decimal"></div>
+   <div><label>Okuma tarihi</label><input id="d_${h.id}" type="date" value="${today()}"></div></div>
+   <div class="row"><div><label>Fatura toplamı (TL)</label><input id="t_${h.id}" inputmode="decimal"></div>
+   <div><label>Ödenecek (TL)</label><input id="p_${h.id}" inputmode="decimal"></div></div>
+   <div class="row"><div><label>Tüketilen kWh (ops.)</label><input id="k_${h.id}" inputmode="decimal"></div>
+   <div><label>Son ödeme (ops.)</label><input id="s_${h.id}" type="date"></div></div>
+   <div class="acts"><button onclick="closeP('${h.id}')">Kapat ve yeni dönemi başlat</button></div>
+   <div class="mu" style="margin-top:6px">kWh ve toplam girersen fiyat/çarpan faturaya göre güncellenir.</div>
+  </details>
+  <details><summary>Ayarlar</summary>
+   <label>Ev adı</label><input value="${esc(h.name)}" onchange="set('${h.id}','name',this.value)">
+   <label>Sayaç no</label><input value="${esc(h.meter)}" onchange="set('${h.id}','meter',this.value)">
+   <div class="row"><div><label>Başlangıç endeksi</label><input inputmode="decimal" ${h.hist.length?'disabled':''} value="${h.startIdx??''}" onchange="set('${h.id}','startIdx',n(this.value))"></div>
+   <div><label>Başlangıç tarihi</label><input type="date" ${h.hist.length?'disabled':''} value="${h.startDate}" onchange="set('${h.id}','startDate',this.value)"></div></div>
+   ${h.hist.length?'<div class="mu" onclick="toast(\'🔒 Fatura kesildi, geriye doğru değiştirilemez.\')">🔒 Başlangıç, kesilen faturaya bağlı olduğu için kilitli.</div>':''}
+   <label>Sonraki fatura tarihi</label><input type="date" value="${nextDateOf(h)}" onchange="set('${h.id}','nextDate',this.value)">
+   <div class="row"><div><label>kWh / m³ çarpanı</label><input inputmode="decimal" value="${h.factor}" onchange="set('${h.id}','factor',n(this.value))"></div>
+   <div><label>Fiyat (TL/kWh, KDV dahil)</label><input inputmode="decimal" value="${h.price}" onchange="set('${h.id}','price',n(this.value))"></div></div>
+   <div class="row"><div><label>Kademe-1 limiti (kWh, boş=yok)</label><input inputmode="decimal" value="${h.limit??''}" onchange="set('${h.id}','limit',n(this.value))"></div>
+   <div><label>Kademe-2 fiyatı (TL/kWh)</label><input inputmode="decimal" value="${h.price2}" onchange="set('${h.id}','price2',n(this.value))"></div></div>
+   <div class="acts">${h.askDel
+     ?`<span style="align-self:center">Bu ev silinsin mi?</span><button class="r" onclick="delHome('${h.id}')">Evet, sil</button><button class="g" onclick="askDel('${h.id}',false)">Vazgeç</button>`
+     :`<button class="g" style="color:var(--rd)" onclick="askDel('${h.id}',true)">🗑 Evi sil</button>`}</div>
+  </details>
+  ${h.hist.length?`<details><summary>Geçmiş faturalar (${h.hist.length})</summary>${h.hist.slice().reverse().map((x,i)=>`
+   <div class="hist"><b>${fmt(x.total)} TL</b> · ${fmt(x.m3,3)} m³${x.kwh?' · '+fmt(x.kwh,1)+' kWh':''}<br>
+   <span class="mu">${fd(x.fromDate)} → ${fd(x.toDate)} · endeks ${fmt(x.fromIdx,0)} → ${fmt(x.toIdx,0)}${x.pay!=null?' · ödenecek '+fmt(x.pay)+' TL':''}${x.due?' · son ödeme '+fd(x.due):''}</span>
+   <span style="float:right;font-size:22px;cursor:pointer" onclick="toast('🔒 Fatura kesildi, geriye doğru silinemez.')">🔒</span></div>`).join('')}</details>`:''}
+ </div>`).join('')||'<div class="card mu">Ev yok. Sağ üstteki + ile ev ekle.</div>';
+}
+
+function tableHTML(h){
+ const rd=h.reads||[];
+ let out='',prev=h.startIdx;
+ if(h.startIdx!=null)out+=`<div class="rr b" ${h.hist.length?`onclick="toast('🔒 Fatura kesildi, geriye doğru silinemez.')"`:''}><div>${h.hist.length?'🔒 Başlangıç — fatura kesildi':'🔄 Başlangıç'} · ${fd(h.startDate)}</div><b>${fmt(h.startIdx,3)}</b></div>`;
+ rd.forEach((r,k)=>{
+  const cum=h.startIdx!=null?r.i-h.startIdx:null,diff=prev!=null?r.i-prev:null;prev=r.i;
+  out+=`<div class="rr"><div class="r1"><input type="date" class="ei" style="text-align:left" value="${r.d}" onchange="editRead('${h.id}',${k},'d',this.value)">
+  <input class="ei" inputmode="decimal" value="${String(r.i).replace('.',',')}" onchange="editRead('${h.id}',${k},'i',this.value)">
+  <button class="del" onclick="togLock('${h.id}',${k})" title="Kilit">${r.lock?'🔒':'🔓'}</button>
+  <button class="del" onclick="askDelRead('${h.id}',${k})">🗑 Sil</button></div>
+  ${ASK==='r:'+h.id+':'+k?`<div class="acts" style="margin:0 0 6px"><span style="align-self:center">Bu okuma silinsin mi?</span><button class="r" onclick="delRead('${h.id}',${k})">Evet, sil</button><button class="g" onclick="ask(null)">Vazgeç</button></div>`:''}
+  <div class="mu">Fark ${fmt(diff,3)} m³ · Toplam ${fmt(cum,3)} m³ · <b style="color:var(--tx)">${cum!=null?fmt(tl(h,cum*h.factor)):'—'} TL</b></div></div>`;
+ });
+ if(!rd.length)out+='<div class="mu" style="margin-top:6px">Henüz okuma yok. Yukarıdan ekle.</div>';
+ else out+=`<div class="mu" style="margin-top:8px">Tarihe ya da endekse dokunup düzeltebilirsin.</div>${ASK==='all:'+h.id?`<div class="acts"><span style="align-self:center">Hepsi silinsin mi?</span><button class="r" onclick="clearReads('${h.id}')">Evet, sil</button><button class="g" onclick="ask(null)">Vazgeç</button></div>`:`<button class="g" style="margin-top:8px;color:var(--rd)" onclick="ask('all:${h.id}')">Tüm okumaları temizle</button>`}`;
+ return out;
+}
+function togLock(id,k){const r=H(id).reads[k];r.lock=!r.lock;save();render();toast(r.lock?'🔒 Okuma kilitlendi, silinemez ve değiştirilemez.':'🔓 Kilit açıldı.')}
+function askDelRead(id,k){const r=H(id).reads[k];if(r.lock){toast('🔒 Kilitli okuma silinemez. Önce kilidi aç.');return}ask('r:'+id+':'+k)}
+function clearReads(id){const h=H(id),kept=h.reads.filter(r=>r.lock);h.reads=kept;ASK=null;save();render();if(kept.length)toast('🔒 '+kept.length+' kilitli okuma silinmedi.')}
+function editRead(id,k,f,v){
+ const h=H(id),r=h.reads[k];
+ if(r.lock){toast('🔒 Kilitli okuma değiştirilemez. Önce kilidi aç.');render();return}
+ if(f==='d'){if(v&&v<h.startDate){toast('Fatura kesildi, geriye doğru tarih yazılamaz ('+fd(h.startDate)+' öncesi).');render();return}r.d=v||r.d}else{
+  const x=pi(v),lo=k?h.reads[k-1].i:h.startIdx,hi=k<h.reads.length-1?h.reads[k+1].i:Infinity;
+  if(x==null||x<lo||x>hi){toast('Endeks '+fmt(lo,3)+(hi===Infinity?' veya daha büyük':' ile '+fmt(hi,3)+' arasında')+' olmalı.');render();return}
+  r.i=x;
+ }
+ save();render();
+}
+function addRead(id){
+ const h=H(id),i=n(document.getElementById('ri_'+id).value),d=document.getElementById('rd_'+id).value||today();
+ if(i==null)return;
+ if(h.startIdx==null){h.startIdx=i;h.startDate=d;save();render();return}
+ const last=lastR(h),min=last?last.i:h.startIdx;
+ if(i<min){toast('Endeks önceki okumadan küçük olamaz ('+fmt(min,3)+').');return}
+ h.reads.push({i,d});save();render();
+}
+function delRead(id,k){const h=H(id);h.reads.splice(k,1);ASK=null;save();render()}
+function cur(id,v){const h=H(id);h.curIdx=n(v);save();document.getElementById('r_'+id).innerHTML=resHTML(h)}
+function curD(id,v){const h=H(id);h.curDate=v;save();document.getElementById('r_'+id).innerHTML=resHTML(h)}
+function set(id,k,v){const h=H(id);if(k==='name'&&!String(v).trim())v='Ev';h[k]=v;save();render()}
+function addHome(){S.homes.push(mk('Yeni ev'));save();render();window.scrollTo(0,document.body.scrollHeight)}
+function askDel(id,b){H(id).askDel=b;render()}
+function delHome(id){S.homes=S.homes.filter(h=>h.id!==id);save();render()}
+
+function closeP(id){
+ const h=H(id),g=k=>document.getElementById(k+'_'+id).value;
+ const e=n(g('e')),t=n(g('t')),p=n(g('p')),k=n(g('k')),d=g('d'),due=g('s');
+ if(e==null||h.startIdx==null||e<h.startIdx){toast('Son endeks geçersiz.');return}
+ const m3=e-h.startIdx;
+ h.hist.push({fromDate:h.startDate,toDate:d,fromIdx:h.startIdx,toIdx:e,m3,kwh:k,total:t,pay:p,due:due||null});
+ if(k&&t&&m3>0){h.factor=+(k/m3).toFixed(4);h.price=+(t/k).toFixed(4)}
+ h.startIdx=e;h.startDate=d;h.reads=[];h.nextDate=null;h.photo=null;
+ save();render();
+}
+function photo(id,inp){
+ const f=inp.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  H(id).photo=c.toDataURL('image/jpeg',.6);save();render()};im.src=r.result};
+ r.readAsDataURL(f);
+}
+function exp(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+ a.download='dogalgaz-yedek-'+today()+'.json';a.click();
+}
+function imp(inp){
+ const f=inp.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(d.homes){S=d;save();render()}}catch(e){toast('Dosya okunamadı.')}};
+ r.readAsText(f);
+}
+render();
+</script>
+</body>
+</html>
