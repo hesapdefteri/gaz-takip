@@ -41,6 +41,7 @@ img.ph{max-height:70px;border-radius:8px;margin-top:8px}
 .slip{margin-top:10px;background:#fffef7;color:#222;border:1px dashed #999;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .slip .sh{text-align:center;font-weight:700;margin-bottom:6px;letter-spacing:1px}
 .slip table{width:100%;border-collapse:collapse}.slip td{padding:3px 0}.slip td:last-child{text-align:right}
+.slip tr.yk td{font-size:26px;font-weight:800;padding:8px 0;color:var(--ac)}
 .slip tr.t td{border-top:1px solid #999;font-weight:700;font-size:17px;padding-top:6px}
 .bigin{font-size:32px;text-align:center;padding:16px;font-weight:700;margin-top:4px}
 .bigbtn{width:100%;font-size:20px;padding:16px;margin-top:10px}
@@ -53,7 +54,7 @@ button.del{background:var(--bg);color:var(--rd);border:1px solid var(--ln);paddi
 </style>
 </head>
 <body>
-<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v19</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
+<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v20</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
 <div id="app"></div>
 <div id="toast" style="display:none;position:fixed;left:14px;right:14px;bottom:20px;background:#d93025;color:#fff;padding:14px;border-radius:12px;z-index:9;font-size:16px"></div>
 <script>
@@ -125,7 +126,7 @@ function liveHTML(h,v){
  return o+`<div class="slip"><div class="sh">ANLIK FATURA (tahmini)</div>
  <table><tr><td>Başlangıç endeksi</td><td>${fmt(h.startIdx,3)}</td></tr>
  <tr><td>Güncel endeks</td><td>${fmt(i,3)}</td></tr>
- <tr><td>Yakılan</td><td><b>${fmt(m3,3)} m³</b></td></tr>
+ <tr class="yk"><td>Yakılan</td><td>${fmt(m3,3)} m³</td></tr>
  <tr><td>Enerji</td><td>${fmt(kwh,1)} kWh</td></tr>
  <tr><td>Birim fiyat</td><td>${fmt(h.price,4)} TL/kWh</td></tr>
  <tr><td>Tüketim bedeli</td><td>${fmt(net)} TL</td></tr>
@@ -154,7 +155,7 @@ function render(){
   <div class="res" style="background:#fff4d6;color:#5b4300"><b>🔄 Bu ay sıfırlandı:</b> ${fd(h.startDate)} · başlangıç endeksi <b>${h.startIdx!=null?fmt(h.startIdx,3):'—'}</b>
    <div class="row" style="margin-top:8px"><div><div style="font-size:13px">Faturadan beri</div><b style="font-size:24px">${Math.max(0,dayDiff(h.startDate,today()))} gün</b></div>
    <div><div style="font-size:13px">Sonraki faturaya (${fd(nextDateOf(h))})</div><b style="font-size:24px">${Math.max(0,dayDiff(today(),nextDateOf(h)))} gün kaldı</b></div></div>
-   ${(()=>{const lr=lastR(h);if(h.startIdx==null||!lr)return '';const t=Math.max(0,lr.i-h.startIdx);return `<div style="margin-top:10px;border-top:1px solid rgba(0,0,0,.15);padding-top:8px"><div style="font-size:13px">Sıfırlandıktan sonra toplam yakılan</div><b style="font-size:24px">${fmt(t,3)} m³</b> <span style="font-size:14px">· ${fmt(tl(h,t*h.factor))} TL</span></div>`})()}
+   ${(()=>{const lr=lastR(h);if(h.startIdx==null||!lr)return '';const t=Math.max(0,lr.i-h.startIdx);return `<div style="margin-top:10px;border-top:1px solid rgba(0,0,0,.15);padding-top:8px"><div style="font-size:13px">Yakılan (sıfırlandıktan sonra toplam)</div><b style="font-size:36px;line-height:1.1">${fmt(t,3)} m³</b> <span style="font-size:14px">· ${fmt(tl(h,t*h.factor))} TL</span></div>`})()}
    ${(()=>{const r=dailyRows(h),l=r[r.length-1];return l?`<div style="margin-top:10px;border-top:1px solid rgba(0,0,0,.15);padding-top:8px"><div style="font-size:13px">Son gün (${fd(DAYISO(l.d))}) yakılan</div><b style="font-size:24px">${fmt(l.u*h.factor*h.price)} TL</b> <span style="font-size:14px">· ${fmt(l.u,3)} m³${l.est?' ~':''}</span></div>`:''})()}
   </div>
   <div id="lo_${h.id}">${odo(eff(h,''))}</div>
