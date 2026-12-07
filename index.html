@@ -48,10 +48,12 @@ img.ph{max-height:70px;border-radius:8px;margin-top:8px}
 .rr{border-top:1px solid var(--ln);padding:10px 0}.rr.b{display:flex;justify-content:space-between;color:var(--mu)}
 .r1{display:flex;gap:8px;align-items:center;margin-bottom:6px}.r1 .ei{flex:1;min-width:0;font-size:17px;padding:10px}
 button.del{background:var(--bg);color:var(--rd);border:1px solid var(--ln);padding:10px 12px;white-space:nowrap}
+.dr{border-top:1px solid var(--ln);padding:8px 0}.d1{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
+.bar{height:8px;background:var(--ac);border-radius:4px}
 </style>
 </head>
 <body>
-<h1>Doğalgaz Takip <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
+<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v16</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
 <div id="app"></div>
 <div id="toast" style="display:none;position:fixed;left:14px;right:14px;bottom:20px;background:#d93025;color:#fff;padding:14px;border-radius:12px;z-index:9;font-size:16px"></div>
 <script>
@@ -159,6 +161,8 @@ function render(){
   <div id="lv_${h.id}">${liveHTML(h,eff(h,''))}</div>
   <div style="font-weight:700;margin-top:16px">Okumalar</div>
   ${tableHTML(h)}
+  <div style="font-weight:700;margin-top:18px">Gün gün tüketim</div>
+  ${dailyHTML(h)}
   <div id="r_${h.id}">${resHTML(h)}</div>
   <div class="acts">
    <label class="pbtn">📷 Sayaç foto<input type="file" accept="image/*" onchange="photo('${h.id}',this)"></label>
@@ -212,6 +216,32 @@ function tableHTML(h){
  if(!rd.length)out+='<div class="mu" style="margin-top:6px">Henüz okuma yok. Yukarıdan ekle.</div>';
  else out+=`<div class="mu" style="margin-top:8px">Tarihe ya da endekse dokunup düzeltebilirsin.</div>${ASK==='all:'+h.id?`<div class="acts"><span style="align-self:center">Hepsi silinsin mi?</span><button class="r" onclick="clearReads('${h.id}')">Evet, sil</button><button class="g" onclick="ask(null)">Vazgeç</button></div>`:`<button class="g" style="margin-top:8px;color:var(--rd)" onclick="ask('all:${h.id}')">Tüm okumaları temizle</button>`}`;
  return out;
+}
+
+function dailyHTML(h){
+ const rd=(h.reads||[]).slice();
+ if(h.startIdx==null||!rd.length)return '<div class="mu" style="margin-top:6px">Okuma ekledikçe gün gün tüketim burada görünür.</div>';
+ const day=x=>Date.parse(x+'T00:00:00Z')/864e5,iso=k=>new Date(k*864e5).toISOString().slice(0,10);
+ const gun=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+ rd.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i);
+ const known={};known[day(h.startDate)-1]=h.startIdx;
+ rd.forEach(r=>{known[day(r.d)]=r.i});
+ const keys=Object.keys(known).map(Number).sort((a,b)=>a-b);
+ const idx={};
+ for(let q=0;q<keys.length-1;q++){const a=keys[q],b=keys[q+1];for(let d=a;d<=b;d++)idx[d]=known[a]+(known[b]-known[a])*(d-a)/(b-a)}
+ idx[keys[keys.length-1]]=known[keys[keys.length-1]];
+ const rows=[];
+ for(let d=keys[0]+1;d<=keys[keys.length-1];d++){
+  const u=Math.max(0,idx[d]-idx[d-1]);
+  rows.push({d,u,est:!(d in known)||!((d-1) in known)});
+ }
+ if(!rows.length)return '<div class="mu" style="margin-top:6px">Gün gün tablo için en az bir gün geçmeli.</div>';
+ const tot=rows.reduce((a,r)=>a+r.u,0),mx=Math.max(...rows.map(r=>r.u),0.0001);
+ const best=rows.reduce((a,r)=>r.u>a.u?r:a,rows[0]);
+ const hd=`<div class="grid"><div>Toplam<b>${fmt(tot,3)} m³</b></div><div>Günlük ort.<b>${fmt(tot/rows.length,3)} m³</b></div>
+ <div>Toplam tutar<b>${fmt(tot*h.factor*h.price)} TL</b></div><div>En çok yakılan<b>${fmt(best.u,3)} m³</b><span style="font-size:12px">${fd(iso(best.d))}</span></div></div>`;
+ const list=rows.slice().reverse().map(r=>`<div class="dr"><div class="d1"><span>${fd(iso(r.d))} <span class="mu">${gun[new Date(r.d*864e5).getUTCDay()]}</span></span><span><b>${fmt(r.u,3)} m³</b>${r.est?' ~':''} · ${fmt(r.u*h.factor*h.price)} TL</span></div><div class="bar" style="width:${Math.max(2,r.u/mx*100)}%"></div></div>`).join('');
+ return hd+'<div style="margin-top:8px">'+list+'</div><div class="mu" style="margin-top:6px">~ iki okuma arasındaki günler eşit dağıtılmış tahmindir.</div>';
 }
 function togLock(id,k){const r=H(id).reads[k];r.lock=!r.lock;save();render();toast(r.lock?'🔒 Okuma kilitlendi, silinemez ve değiştirilemez.':'🔓 Kilit açıldı.')}
 function askDelRead(id,k){const r=H(id).reads[k];if(r.lock){toast('🔒 Kilitli okuma silinemez. Önce kilidi aç.');return}ask('r:'+id+':'+k)}
