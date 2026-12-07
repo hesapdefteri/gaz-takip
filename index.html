@@ -53,7 +53,7 @@ button.del{background:var(--bg);color:var(--rd);border:1px solid var(--ln);paddi
 </style>
 </head>
 <body>
-<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v16</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
+<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v17</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
 <div id="app"></div>
 <div id="toast" style="display:none;position:fixed;left:14px;right:14px;bottom:20px;background:#d93025;color:#fff;padding:14px;border-radius:12px;z-index:9;font-size:16px"></div>
 <script>
@@ -153,7 +153,9 @@ function render(){
   <div class="mu">Başlangıç: ${h.startIdx!=null?fmt(h.startIdx,3):'—'} (${fd(h.startDate)})</div>
   <div class="res" style="background:#fff4d6;color:#5b4300"><b>🔄 Bu ay sıfırlandı:</b> ${fd(h.startDate)} · başlangıç endeksi <b>${h.startIdx!=null?fmt(h.startIdx,3):'—'}</b>
    <div class="row" style="margin-top:8px"><div><div style="font-size:13px">Faturadan beri</div><b style="font-size:24px">${Math.max(0,dayDiff(h.startDate,today()))} gün</b></div>
-   <div><div style="font-size:13px">Sonraki faturaya (${fd(nextDateOf(h))})</div><b style="font-size:24px">${Math.max(0,dayDiff(today(),nextDateOf(h)))} gün kaldı</b></div></div></div>
+   <div><div style="font-size:13px">Sonraki faturaya (${fd(nextDateOf(h))})</div><b style="font-size:24px">${Math.max(0,dayDiff(today(),nextDateOf(h)))} gün kaldı</b></div></div>
+   ${(()=>{const r=dailyRows(h),l=r[r.length-1];return l?`<div style="margin-top:10px;border-top:1px solid rgba(0,0,0,.15);padding-top:8px"><div style="font-size:13px">Son gün (${fd(DAYISO(l.d))}) yakılan</div><b style="font-size:24px">${fmt(l.u*h.factor*h.price)} TL</b> <span style="font-size:14px">· ${fmt(l.u,3)} m³${l.est?' ~':''}</span></div>`:''})()}
+  </div>
   <div id="lo_${h.id}">${odo(eff(h,''))}</div>
   <label>Sayaçtaki 8 rakamı yaz (örn. 00446697 veya 446,697)</label>
   <input id="li_${h.id}" class="bigin" inputmode="decimal" placeholder="örn. 450,5" oninput="liveIn('${h.id}',this.value)">
@@ -218,9 +220,9 @@ function tableHTML(h){
  return out;
 }
 
-function dailyHTML(h){
+function dailyRows(h){
  const rd=(h.reads||[]).slice();
- if(h.startIdx==null||!rd.length)return '<div class="mu" style="margin-top:6px">Okuma ekledikçe gün gün tüketim burada görünür.</div>';
+ if(h.startIdx==null||!rd.length)return [];
  const day=x=>Date.parse(x+'T00:00:00Z')/864e5,iso=k=>new Date(k*864e5).toISOString().slice(0,10);
  const gun=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
  rd.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i);
@@ -235,6 +237,14 @@ function dailyHTML(h){
   const u=Math.max(0,idx[d]-idx[d-1]);
   rows.push({d,u,est:!(d in known)||!((d-1) in known)});
  }
+ return rows;
+}
+const DAYISO=k=>new Date(k*864e5).toISOString().slice(0,10);
+function dailyHTML(h){
+ const rd=(h.reads||[]).slice();
+ if(h.startIdx==null||!rd.length)return '<div class="mu" style="margin-top:6px">Okuma ekledikçe gün gün tüketim burada görünür.</div>';
+ const rows=dailyRows(h),day=null,iso=DAYISO;
+ const gun=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
  if(!rows.length)return '<div class="mu" style="margin-top:6px">Gün gün tablo için en az bir gün geçmeli.</div>';
  const tot=rows.reduce((a,r)=>a+r.u,0),mx=Math.max(...rows.map(r=>r.u),0.0001);
  const best=rows.reduce((a,r)=>r.u>a.u?r:a,rows[0]);
