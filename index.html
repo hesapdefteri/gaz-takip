@@ -46,14 +46,14 @@ img.ph{max-height:70px;border-radius:8px;margin-top:8px}
 .bigbtn{width:100%;font-size:20px;padding:16px;margin-top:10px}
 .ei{width:100%;min-width:96px;padding:6px;font-size:15px;text-align:right}
 .rr{border-top:1px solid var(--ln);padding:10px 0}.rr.b{display:flex;justify-content:space-between;color:var(--mu)}
-.r1{display:flex;gap:8px;align-items:center;margin-bottom:6px}.r1 .ei{flex:1;min-width:0;font-size:17px;padding:10px}
+.r1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.r1 .ei{flex:1 1 130px;min-width:120px;font-size:17px;padding:10px}.r1 input[type=date]{flex:1 1 150px}.r1 button.del{flex:0 0 auto}
 button.del{background:var(--bg);color:var(--rd);border:1px solid var(--ln);padding:10px 12px;white-space:nowrap}
 .dr{border-top:1px solid var(--ln);padding:8px 0}.d1{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
 .bar{height:8px;background:var(--ac);border-radius:4px}
 </style>
 </head>
 <body>
-<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v18</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
+<h1>Doğalgaz Takip <small style="font-size:12px;color:var(--mu);font-weight:400">v19</small> <button class="plus" onclick="addHome()" title="Ev ekle">+</button></h1>
 <div id="app"></div>
 <div id="toast" style="display:none;position:fixed;left:14px;right:14px;bottom:20px;background:#d93025;color:#fff;padding:14px;border-radius:12px;z-index:9;font-size:16px"></div>
 <script>
